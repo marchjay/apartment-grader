@@ -1,0 +1,6 @@
+# Third-party binaries (re-downloadable, too large for git)
+cloudflared.exe
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store

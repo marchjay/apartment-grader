@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f3f1ec">
+<title>Apartment Grader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3f1ec;
+    --ink: #33312c;
+    --ink-60: rgba(51,49,44,.56);
+    --ink-40: rgba(51,49,44,.36);
+    --hairline: rgba(51,49,44,.08);
+    --glass: rgba(255,255,255,.5);
+    --glass-strong: rgba(255,255,255,.75);
+    --track: rgba(51,49,44,.09);
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Instrument Sans", -apple-system, "Segoe UI", sans-serif;
+    --mono: "Spline Sans Mono", "SF Mono", Consolas, monospace;
+    --r-lg: 26px;
+    --r-md: 18px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  ::selection { background: var(--ink); color: #fff; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+
+  /* ===== ambient monochrome depth for the glass to refract ===== */
+  .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+  .orb-a { width: 58vw; height: 58vw; top: -22vw; right: -14vw;
+    background: radial-gradient(closest-side, rgba(51,49,44,.08), transparent 72%);
+    animation: drift-a 52s ease-in-out infinite alternate; }
+  .orb-b { width: 46vw; height: 46vw; bottom: -18vw; left: 16vw;
+    background: radial-gradient(closest-side, rgba(51,49,44,.055), transparent 70%);
+    animation: drift-b 64s ease-in-out infinite alternate; }
+  .orb-c { width: 30vw; height: 30vw; top: 30vh; left: -10vw;
+    background: radial-gradient(closest-side, rgba(255,255,255,.9), transparent 70%);
+    animation: drift-a 47s ease-in-out infinite alternate-reverse; }
+  @keyframes drift-a { to { transform: translate(-6vw, 5vh) scale(1.08); } }
+  @keyframes drift-b { to { transform: translate(7vw, -6vh) scale(.94); } }
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    backdrop-filter: blur(26px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow:
+      0 1px 1px rgba(51,49,44,.03),
+      0 14px 40px rgba(51,49,44,.07),
+      inset 0 1px 0 rgba(255,255,255,.75);
+  }
+
+  .app {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 356px 1fr; gap: 18px;
+    height: 100vh; padding: 18px;
+  }
+
+  /* ===== rubric ===== */
+  .rubric {
+    border-radius: var(--r-lg);
+    padding: 30px 26px 22px;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+  }
+  .rubric::-webkit-scrollbar, .board::-webkit-scrollbar, .grid-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+  .rubric::-webkit-scrollbar-thumb, .board::-webkit-scrollbar-thumb, .grid-wrap::-webkit-scrollbar-thumb { background: rgba(51,49,44,.15); border-radius: 3px; }
+
+  .wordmark { font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -0.01em; line-height: 1.05; }
+  .wordmark em { font-style: italic; }
+  .sub { color: var(--ink-60); font-size: 12.5px; line-height: 1.55; margin: 10px 0 22px; max-width: 30ch; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .preset {
+    font-family: var(--sans); font-size: 11.5px; font-weight: 500;
+    color: var(--ink-60); background: transparent;
+    border: 1px solid var(--hairline); border-radius: 999px;
+    padding: 6px 13px; cursor: pointer;
+    transition: color .2s, background .25s, border-color .2s, transform .2s;
+  }
+  .preset:hover { color: var(--ink); border-color: var(--ink-40); transform: translateY(-1px); }
+  .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  .metric { padding: 13px 2px 14px; border-bottom: 1px solid var(--hairline); }
+  .metric:last-of-type { border-bottom: none; }
+  .metric-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .metric-label { font-size: 13px; font-weight: 500; letter-spacing: .01em; }
+  .metric-val {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    color: var(--ink); min-width: 42px; text-align: right;
+    transition: color .2s;
+  }
+  .metric-val.zero { color: var(--ink-40); }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 2px;
+    background: linear-gradient(to right, var(--ink) var(--fill, 50%), var(--track) var(--fill, 50%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 17px; height: 17px; border-radius: 50%;
+    background: #fff; margin-top: -7px;
+    border: 1px solid rgba(51,49,44,.14);
+    box-shadow: 0 1px 4px rgba(51,49,44,.22), 0 3px 10px rgba(51,49,44,.12);
+    transition: transform .18s cubic-bezier(.34,1.4,.64,1);
+  }
+  input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.24); }
+  input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+  input[type=range]::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--ink); }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    border: 1px solid rgba(51,49,44,.14);
+    box-shadow: 0 1px 4px rgba(51,49,44,.22);
+  }
+
+  .weight-note { margin-top: auto; padding-top: 18px; font-size: 11px; color: var(--ink-40); line-height: 1.55; }
+
+  /* ===== board ===== */
+  .board { overflow-y: auto; padding: 4px 6px 30px 2px; }
+  .board-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+    position: sticky; top: 0; z-index: 5; padding: 2px 0 10px;
+  }
+  .seg { display: flex; gap: 3px; border-radius: 999px; padding: 4px; }
+  .seg .tab {
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    color: var(--ink-60); background: transparent; border: none; border-radius: 999px;
+    padding: 8px 20px; cursor: pointer;
+    transition: color .2s, background .25s;
+  }
+  .seg .tab:hover { color: var(--ink); }
+  .seg .tab.active { background: var(--ink); color: #fff; }
+  .hint { font-size: 11.5px; color: var(--ink-40); }
+
+  .view { display: none; }
+  .view.active { display: block; animation: viewIn .4s cubic-bezier(.22,1,.36,1); }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    border-radius: var(--r-md);
+    padding: 18px 22px;
+    display: grid; grid-template-columns: 30px 1fr auto; gap: 20px; align-items: center;
+    cursor: pointer; will-change: transform;
+    transition: background .4s, border-color .4s, box-shadow .4s;
+  }
+  .card.moving { transition: background .4s, border-color .4s, box-shadow .4s, transform .55s cubic-bezier(.22,1,.36,1); position: relative; z-index: 2; }
+  .card:hover { box-shadow: 0 1px 1px rgba(51,49,44,.03), 0 18px 48px rgba(51,49,44,.1), inset 0 1px 0 rgba(255,255,255,.75); }
+  .card.entering { animation: cardIn .45s cubic-bezier(.22,1,.36,1); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: none; } }
+
+  /* the leader takes the ink */
+  .card.lead {
+    background: rgba(58,56,50,.86);
+    border-color: rgba(255,255,255,.14);
+    box-shadow: 0 18px 44px rgba(51,49,44,.2), inset 0 1px 0 rgba(255,255,255,.14);
+    color: #f6f4ef;
+  }
+
+  .rank { font-family: var(--mono); font-size: 12px; color: var(--ink-40); text-align: center; }
+  .card.lead .rank { color: rgba(255,255,255,.55); }
+
+  .info { min-width: 0; }
+  .topline { display: flex; align-items: baseline; gap: 10px; }
+  .name { font-family: var(--serif); font-size: 19px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lead-tag {
+    display: none; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: 2.5px 9px; white-space: nowrap;
+  }
+  .card.lead .lead-tag { display: inline-block; animation: viewIn .4s ease; }
+  .facts { font-family: var(--mono); font-size: 11px; color: var(--ink-60); margin-top: 7px; letter-spacing: 0; }
+  .card.lead .facts { color: rgba(255,255,255,.6); }
+  .more { display: none; }
+  .card.open .more { display: block; animation: fadeSlide .3s ease; }
+  .more .facts2 { font-family: var(--mono); font-size: 11px; color: var(--ink-60); margin-top: 5px; }
+  .card.lead .more .facts2 { color: rgba(255,255,255,.6); }
+  .more .note-text { font-size: 12px; color: var(--ink-60); line-height: 1.5; margin-top: 9px; max-width: 62ch; }
+  .card.lead .more .note-text { color: rgba(255,255,255,.72); }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+  .scorebox { text-align: right; min-width: 118px; }
+  .score { font-family: var(--serif); font-size: 38px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .grade { font-family: var(--mono); font-size: 10px; letter-spacing: .18em; color: var(--ink-40); margin-top: 4px; text-transform: uppercase; }
+  .card.lead .grade { color: rgba(255,255,255,.55); }
+  .bar { height: 2px; border-radius: 1px; background: var(--track); margin-top: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--ink); transition: width .5s cubic-bezier(.22,1,.36,1); }
+  .card.lead .bar { background: rgba(255,255,255,.18); }
+  .card.lead .bar-fill { background: #fff; }
+
+  .empty { text-align: center; color: var(--ink-40); padding: 70px 0; font-size: 13px; }
+
+  /* ===== editor ===== */
+  .editor-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+  .btn-add {
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500; color: #fff;
+    background: var(--ink); border: none; border-radius: 999px;
+    padding: 10px 20px; cursor: pointer;
+    transition: transform .2s cubic-bezier(.34,1.4,.64,1), box-shadow .2s;
+    box-shadow: 0 6px 18px rgba(51,49,44,.22);
+  }
+  .btn-add:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(51,49,44,.3); }
+  .btn-add:active { transform: scale(.98); }
+
+  .grid-wrap { border-radius: var(--r-md); overflow: auto; max-height: calc(100vh - 170px); }
+  table.grid { border-collapse: collapse; width: 100%; min-width: 1220px; }
+  .grid th {
+    position: sticky; top: 0; z-index: 3;
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    font-family: var(--mono); font-size: 9.5px; font-weight: 500;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--ink-40);
+    padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--hairline);
+    white-space: nowrap;
+  }
+  .grid td { border-bottom: 1px solid var(--hairline); padding: 3px 5px; vertical-align: middle; }
+  .grid tbody tr { transition: background .2s; animation: rowIn .35s cubic-bezier(.22,1,.36,1); }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  .grid tbody tr:hover { background: rgba(255,255,255,.4); }
+  .grid tr.leaving { transition: opacity .25s, transform .25s; opacity: 0; transform: translateX(20px); }
+
+  .cell {
+    font-family: var(--sans); font-size: 12.5px; color: var(--ink);
+    background: transparent; border: 1px solid transparent; border-radius: 9px;
+    padding: 8px 8px; width: 100%; min-width: 58px;
+    transition: border-color .2s, background .2s;
+  }
+  .cell:hover { border-color: var(--hairline); }
+  .cell:focus { outline: none; border-color: var(--ink-40); background: rgba(255,255,255,.75); }
+  select.cell { cursor: pointer; appearance: none; -webkit-appearance: none; }
+  select.cell option { background: #fff; color: var(--ink); }
+  .cell.name-cell { min-width: 165px; font-weight: 500; }
+  .cell.notes-cell { min-width: 215px; }
+  .cell.num { max-width: 82px; text-align: right; font-family: var(--mono); font-size: 12px; }
+
+  .patio-toggle {
+    width: 36px; height: 21px; border-radius: 999px; border: 1px solid var(--hairline);
+    cursor: pointer; background: rgba(51,49,44,.08); position: relative; transition: background .25s, border-color .25s;
+  }
+  .patio-toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(51,49,44,.3);
+    transition: left .25s cubic-bezier(.34,1.4,.64,1);
+  }
+  .patio-toggle.on { background: var(--ink); border-color: var(--ink); }
+  .patio-toggle.on::after { left: 17px; }
+
+  .btn-del {
+    width: 28px; height: 28px; border-radius: 8px; border: none;
+    background: transparent; color: var(--ink-40); font-size: 15px; line-height: 1; cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .btn-del:hover { background: var(--ink); color: #fff; }
+
+  /* ===== toast ===== */
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; z-index: 50;
+    transform: translate(-50%, 14px);
+    background: var(--ink); color: #fff;
+    font-size: 12px; font-weight: 500; padding: 9px 18px; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(51,49,44,.3);
+    opacity: 0; transition: opacity .3s, transform .3s cubic-bezier(.22,1,.36,1);
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { grid-template-columns: 1fr; height: auto; }
+    .rubric { overflow: visible; }
+    .board { overflow: visible; }
+    .grid-wrap { max-height: none; }
+    .score { font-size: 30px; }
+    .card { grid-template-columns: 22px 1fr auto; gap: 12px; padding: 15px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb { animation: none; }
+    .card.moving { transition: none; }
+    .card.entering, .grid tbody tr, .view.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+<div class="orb orb-c"></div>
+<div class="grain"></div>
+
+<div class="app">
+
+  <aside class="rubric glass">
+    <h1 class="wordmark">Apartment<br><em>Grader</em></h1>
+    <p class="sub">Slide the weights toward what matters. The ranking settles itself.</p>
+
+    <div class="presets" id="presets"></div>
+    <div id="sliders"></div>
+
+    <p class="weight-note">Every metric is scaled across the whole list, then blended by your weights. Lower rent and shorter commutes score higher. Anything at 0% is ignored.</p>
+  </aside>
+
+  <main class="board">
+    <div class="board-head">
+      <div class="seg glass">
+        <button class="tab active" data-view="ranking">Ranking</button>
+        <button class="tab" data-view="editor">Edit</button>
+      </div>
+      <span class="hint" id="hint">Click an apartment for details</span>
+    </div>
+
+    <div class="view active" id="view-ranking">
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="view" id="view-editor">
+      <div class="editor-bar">
+        <span class="hint">Edits save on their own — everyone sees them on refresh.</span>
+        <button class="btn-add" id="btn-add">Add apartment</button>
+      </div>
+      <div class="grid-wrap glass">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th>Name</th><th>Rent low</th><th>Rent high</th><th>Sq ft</th>
+              <th>Bed</th><th>Closet</th><th>Kitchen</th><th>School min</th>
+              <th>Floors</th><th>Patio</th><th>Reviews</th><th>Appliances</th>
+              <th>Notes</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="grid-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE & PERSISTENCE ============ */
+let apartments = [];
+let serverMode = true;
+const LS_KEY = "apartment-grader-data";
+
+async function loadData() {
+  try {
+    const r = await fetch("/api/apartments", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    apartments = await r.json();
+  } catch (e) {
+    serverMode = false;
+    const cached = localStorage.getItem(LS_KEY);
+    apartments = cached ? JSON.parse(cached) : [];
+  }
+}
+
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 600);
+}
+async function saveData() {
+  localStorage.setItem(LS_KEY, JSON.stringify(apartments));
+  if (!serverMode) { toast("Saved on this device"); return; }
+  try {
+    const r = await fetch("/api/apartments", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(apartments, null, 2),
+    });
+    if (!r.ok) throw new Error(r.status);
+    toast("Saved");
+  } catch (e) {
+    toast("Couldn't reach the server — will keep your changes here");
+  }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1700);
+}
+
+/* ============ METRICS ============ */
+const SIZE = { L: 1, M: 0.5, S: 0 };
+const APPL = { "New": 1, "Unknown": 0.5, "Old": 0 };
+const FLOOR = { "Hardwood": 1, "Mixed": 0.5, "Carpet": 0 };
+const SIZE_WORD = { S: "small", M: "medium", L: "large" };
+
+const costMid = a => (Number(a.rentLo) + Number(a.rentHi || a.rentLo)) / 2;
+const costLabel = a => {
+  const lo = Number(a.rentLo), hi = Number(a.rentHi || a.rentLo);
+  const f = n => "$" + Math.round(n).toLocaleString();
+  return lo === hi ? f(lo) : f(lo) + "–" + f(hi);
+};
+
+function buildNorms() {
+  const mk = (vals, invert) => {
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    return v => { if (hi === lo) return 1; const n = (v - lo) / (hi - lo); return invert ? 1 - n : n; };
+  };
+  return {
+    cost: mk(apartments.map(costMid), true),
+    sqft: mk(apartments.map(a => Number(a.sqft))),
+    dist: mk(apartments.map(a => Number(a.dist)), true),
+    rev:  mk(apartments.map(a => Number(a.reviews))),
+  };
+}
+
+const METRICS = [
+  { key: "cost",      label: "Rent",        def: 80, norm: (a, N) => N.cost(costMid(a)) },
+  { key: "sqft",      label: "Space",       def: 60, norm: (a, N) => N.sqft(Number(a.sqft)) },
+  { key: "dist",      label: "Commute",     def: 60, norm: (a, N) => N.dist(Number(a.dist)) },
+  { key: "reviews",   label: "Reviews",     def: 50, norm: (a, N) => N.rev(Number(a.reviews)) },
+  { key: "bedroom",   label: "Bedroom",     def: 40, norm: a => SIZE[a.bedroom] ?? 0.5 },
+  { key: "closet",    label: "Closet",      def: 30, norm: a => SIZE[a.closet] ?? 0.5 },
+  { key: "kitchen",   label: "Kitchen",     def: 40, norm: a => SIZE[a.kitchen] ?? 0.5 },
+  { key: "appliance", label: "Appliances",  def: 30, norm: a => APPL[a.appliance] ?? 0.5 },
+  { key: "floors",    label: "Flooring",    def: 20, norm: a => FLOOR[a.floors] ?? 0.5 },
+  { key: "patio",     label: "Patio",       def: 30, norm: a => a.patio ? 1 : 0 },
+];
+
+const PRESETS = {
+  "Balanced":    Object.fromEntries(METRICS.map(m => [m.key, m.def])),
+  "Save money":  { cost: 100, sqft: 30, dist: 40, reviews: 40, bedroom: 20, closet: 15, kitchen: 20, appliance: 15, floors: 10, patio: 15 },
+  "More space":  { cost: 35, sqft: 100, dist: 25, reviews: 35, bedroom: 85, closet: 70, kitchen: 75, appliance: 25, floors: 20, patio: 45 },
+  "Short drive": { cost: 50, sqft: 35, dist: 100, reviews: 45, bedroom: 25, closet: 20, kitchen: 25, appliance: 20, floors: 10, patio: 20 },
+  "Feels new":   { cost: 15, sqft: 65, dist: 25, reviews: 80, bedroom: 60, closet: 55, kitchen: 70, appliance: 90, floors: 70, patio: 60 },
+};
+
+const weights = { ...PRESETS["Balanced"] };
+const displayedScore = {};
+
+/* ============ RUBRIC UI ============ */
+const slidersEl = document.getElementById("sliders");
+METRICS.forEach(m => {
+  const row = document.createElement("div");
+  row.className = "metric";
+  row.innerHTML = `
+    <div class="metric-head">
+      <span class="metric-label">${m.label}</span>
+      <span class="metric-val" id="val-${m.key}">${weights[m.key]}%</span>
+    </div>
+    <input type="range" min="0" max="100" value="${weights[m.key]}" id="sl-${m.key}" aria-label="${m.label} importance">
+  `;
+  slidersEl.appendChild(row);
+  const input = row.querySelector("input");
+  input.style.setProperty("--fill", weights[m.key] + "%");
+  input.addEventListener("input", () => {
+    weights[m.key] = +input.value;
+    input.style.setProperty("--fill", input.value + "%");
+    const badge = document.getElementById("val-" + m.key);
+    badge.textContent = input.value + "%";
+    badge.classList.toggle("zero", input.value === "0");
+    document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+    update();
+  });
+});
+
+const presetsEl = document.getElementById("presets");
+Object.keys(PRESETS).forEach((name, i) => {
+  const btn = document.createElement("button");
+  btn.className = "preset" + (i === 0 ? " active" : "");
+  btn.textContent = name;
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    METRICS.forEach(m => {
+      weights[m.key] = PRESETS[name][m.key];
+      const input = document.getElementById("sl-" + m.key);
+      input.value = weights[m.key];
+      input.style.setProperty("--fill", weights[m.key] + "%");
+      const badge = document.getElementById("val-" + m.key);
+      badge.textContent = weights[m.key] + "%";
+      badge.classList.toggle("zero", weights[m.key] === 0);
+    });
+    update();
+  });
+  presetsEl.appendChild(btn);
+});
+
+/* ============ SCORING ============ */
+function computeScores() {
+  const N = buildNorms();
+  const totalW = METRICS.reduce((s, m) => s + weights[m.key], 0);
+  return apartments.map(a => {
+    let score = 0;
+    if (totalW > 0) score = METRICS.reduce((s, m) => s + weights[m.key] * m.norm(a, N), 0) / totalW * 100;
+    return { apt: a, score };
+  }).sort((x, y) => y.score - x.score);
+}
+
+function gradeFor(s) {
+  if (s >= 90) return "A+";
+  if (s >= 80) return "A";
+  if (s >= 70) return "B";
+  if (s >= 60) return "C";
+  if (s >= 50) return "D";
+  return "F";
+}
+
+/* ============ RANKING CARDS ============ */
+const cardsEl = document.getElementById("cards");
+
+const factsLine = a =>
+  [costLabel(a), a.sqft + " ft²", a.dist + " min", Number(a.reviews).toFixed(1) + "★"].join(" · ");
+
+const factsLine2 = a => [
+  "bed " + (SIZE_WORD[a.bedroom] || a.bedroom),
+  "closet " + (SIZE_WORD[a.closet] || a.closet),
+  "kitchen " + (SIZE_WORD[a.kitchen] || a.kitchen),
+  String(a.floors || "").toLowerCase() + " floors",
+  a.patio ? "patio" : "no patio",
+  (a.appliance === "New" ? "new" : a.appliance === "Old" ? "older" : "unknown-age") + " appliances",
+].join(" · ");
+
+function buildCard(a) {
+  const card = document.createElement("div");
+  card.className = "card glass entering";
+  card.id = "card-" + a.id;
+  card.innerHTML = `
+    <div class="rank">&ndash;</div>
+    <div class="info">
+      <div class="topline"><span class="name name-text"></span><span class="lead-tag">Best fit</span></div>
+      <div class="facts"></div>
+      <div class="more">
+        <div class="facts2"></div>
+        <p class="note-text"></p>
+      </div>
+    </div>
+    <div class="scorebox">
+      <div class="score"><span class="num">0</span></div>
+      <div class="grade">&ndash;</div>
+      <div class="bar"><div class="bar-fill" style="width:0%"></div></div>
+    </div>
+  `;
+  card.addEventListener("click", () => card.classList.toggle("open"));
+  setTimeout(() => card.classList.remove("entering"), 500);
+  return card;
+}
+
+function syncCards() {
+  const ids = new Set(apartments.map(a => a.id));
+  [...cardsEl.querySelectorAll(".card")].forEach(c => {
+    if (!ids.has(c.id.slice(5))) c.remove();
+  });
+  apartments.forEach(a => {
+    if (!document.getElementById("card-" + a.id)) {
+      displayedScore[a.id] = displayedScore[a.id] || 0;
+      cardsEl.appendChild(buildCard(a));
+    }
+  });
+  apartments.forEach(a => {
+    const card = document.getElementById("card-" + a.id);
+    card.querySelector(".name-text").textContent = a.name || "Unnamed";
+    card.querySelector(".facts").textContent = factsLine(a);
+    card.querySelector(".facts2").textContent = factsLine2(a);
+    card.querySelector(".note-text").textContent = a.notes || "No notes yet.";
+  });
+  const empty = document.getElementById("empty-msg");
+  if (!apartments.length && !empty) {
+    cardsEl.insertAdjacentHTML("beforeend", '<div class="empty" id="empty-msg">Nothing to rank yet. Add your first apartment in Edit.</div>');
+  } else if (apartments.length && empty) empty.remove();
+}
+
+/* ============ LIVE UPDATE: FLIP reorder + count-up ============ */
+let countUpRAF = null;
+
+function update() {
+  syncCards();
+  const ranked = computeScores();
+
+  const first = {};
+  ranked.forEach(({ apt }) => {
+    first[apt.id] = document.getElementById("card-" + apt.id).getBoundingClientRect().top;
+  });
+
+  ranked.forEach(({ apt, score }, i) => {
+    const card = document.getElementById("card-" + apt.id);
+    cardsEl.appendChild(card);
+    card.classList.toggle("lead", i === 0 && score > 0);
+    card.querySelector(".rank").textContent = i + 1;
+    card.querySelector(".bar-fill").style.width = score + "%";
+    card.querySelector(".grade").textContent = "grade " + gradeFor(score);
+  });
+
+  ranked.forEach(({ apt }) => {
+    const card = document.getElementById("card-" + apt.id);
+    const delta = first[apt.id] - card.getBoundingClientRect().top;
+    if (delta) {
+      card.classList.remove("moving");
+      card.style.transform = `translateY(${delta}px)`;
+      void card.offsetHeight;
+      card.classList.add("moving");
+      card.style.transform = "";
+    }
+  });
+
+  const targets = {};
+  ranked.forEach(({ apt, score }) => targets[apt.id] = score);
+  if (countUpRAF) cancelAnimationFrame(countUpRAF);
+  const tick = () => {
+    let done = true;
+    apartments.forEach(a => {
+      const cur = displayedScore[a.id] || 0, tgt = targets[a.id];
+      const next = Math.abs(tgt - cur) < 0.05 ? tgt : cur + (tgt - cur) * 0.22;
+      if (next !== tgt) done = false;
+      displayedScore[a.id] = next;
+      const el = document.querySelector("#card-" + a.id + " .num");
+      if (el) el.textContent = next.toFixed(1);
+    });
+    if (!done) countUpRAF = requestAnimationFrame(tick);
+  };
+  countUpRAF = requestAnimationFrame(tick);
+}
+
+/* ============ EDITOR GRID ============ */
+const gridBody = document.getElementById("grid-body");
+
+const selectCell = (a, field, options) => {
+  const s = document.createElement("select");
+  s.className = "cell";
+  options.forEach(o => {
+    const opt = document.createElement("option");
+    opt.value = o; opt.textContent = o;
+    if (a[field] === o) opt.selected = true;
+    s.appendChild(opt);
+  });
+  s.addEventListener("change", () => { a[field] = s.value; onEdit(); });
+  return s;
+};
+
+const numCell = (a, field, step) => {
+  const i = document.createElement("input");
+  i.type = "number"; i.className = "cell num"; i.step = step || 1;
+  i.value = a[field];
+  i.addEventListener("input", () => { a[field] = Number(i.value) || 0; onEdit(); });
+  return i;
+};
+
+const textCell = (a, field, cls, placeholder) => {
+  const i = document.createElement("input");
+  i.type = "text"; i.className = "cell " + (cls || "");
+  i.value = a[field] || ""; i.placeholder = placeholder || "";
+  i.addEventListener("input", () => { a[field] = i.value; onEdit(); });
+  return i;
+};
+
+function buildRow(a) {
+  const tr = document.createElement("tr");
+  tr.id = "row-" + a.id;
+  const td = el => { const c = document.createElement("td"); c.appendChild(el); return c; };
+
+  tr.appendChild(td(textCell(a, "name", "name-cell", "Apartment name")));
+  tr.appendChild(td(numCell(a, "rentLo")));
+  tr.appendChild(td(numCell(a, "rentHi")));
+  tr.appendChild(td(numCell(a, "sqft")));
+  tr.appendChild(td(selectCell(a, "bedroom", ["S", "M", "L"])));
+  tr.appendChild(td(selectCell(a, "closet", ["S", "M", "L"])));
+  tr.appendChild(td(selectCell(a, "kitchen", ["S", "M", "L"])));
+  tr.appendChild(td(numCell(a, "dist")));
+  tr.appendChild(td(selectCell(a, "floors", ["Hardwood", "Mixed", "Carpet"])));
+
+  const patio = document.createElement("button");
+  patio.className = "patio-toggle" + (a.patio ? " on" : "");
+  patio.setAttribute("aria-label", "Patio or deck");
+  patio.addEventListener("click", () => {
+    a.patio = !a.patio;
+    patio.classList.toggle("on", a.patio);
+    onEdit();
+  });
+  tr.appendChild(td(patio));
+
+  tr.appendChild(td(numCell(a, "reviews", 0.1)));
+  tr.appendChild(td(selectCell(a, "appliance", ["New", "Unknown", "Old"])));
+  tr.appendChild(td(textCell(a, "notes", "notes-cell", "Notes")));
+
+  const del = document.createElement("button");
+  del.className = "btn-del"; del.textContent = "×"; del.title = "Delete apartment";
+  del.addEventListener("click", () => {
+    tr.classList.add("leaving");
+    setTimeout(() => {
+      apartments = apartments.filter(x => x.id !== a.id);
+      delete displayedScore[a.id];
+      tr.remove();
+      onEdit();
+      toast("Deleted " + (a.name || "apartment"));
+    }, 240);
+  });
+  tr.appendChild(td(del));
+  return tr;
+}
+
+function renderGrid() {
+  gridBody.innerHTML = "";
+  apartments.forEach(a => gridBody.appendChild(buildRow(a)));
+}
+
+function onEdit() {
+  update();
+  scheduleSave();
+}
+
+document.getElementById("btn-add").addEventListener("click", () => {
+  const a = {
+    id: "apt_" + Math.random().toString(36).slice(2, 9),
+    name: "", rentLo: 1200, rentHi: 1200, sqft: 700,
+    bedroom: "M", closet: "M", kitchen: "M", dist: 15,
+    floors: "Mixed", patio: true, reviews: 4.0, appliance: "Unknown", notes: "",
+  };
+  apartments.push(a);
+  const row = buildRow(a);
+  gridBody.appendChild(row);
+  row.querySelector(".name-cell").focus();
+  onEdit();
+});
+
+/* ============ TABS ============ */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + tab.dataset.view).classList.add("active");
+    document.getElementById("hint").textContent =
+      tab.dataset.view === "ranking" ? "Click an apartment for details" : "Edits save on their own";
+    if (tab.dataset.view === "ranking") update();
+  });
+});
+
+/* ============ INIT ============ */
+loadData().then(() => {
+  apartments.forEach(a => displayedScore[a.id] = 0);
+  renderGrid();
+  update();
+});
+</script>
+</body>
+</html>
