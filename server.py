@@ -2,6 +2,8 @@
 
 GET  /api/apartments  -> returns apartments.json
 PUT  /api/apartments  -> replaces apartments.json (validated as JSON array)
+GET  /api/config      -> returns config.json (categories, groups, presets)
+PUT  /api/config      -> replaces config.json (validated as JSON object)
 everything else       -> static files from this folder
 """
 import json
@@ -11,8 +13,15 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(ROOT, "apartments.json")
+CONFIG_FILE = os.path.join(ROOT, "config.json")
 PORT = 8787
 _lock = threading.Lock()
+
+# path -> (file on disk, expected top-level JSON type)
+API = {
+    "/api/apartments": (DATA_FILE, list),
+    "/api/config": (CONFIG_FILE, dict),
+}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -28,19 +37,26 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/api/apartments":
+        path = self.path.split("?")[0]
+        if path in API:
+            fname, _ = API[path]
+            if not os.path.exists(fname):
+                self._send_json(404, b'{"error":"not found"}')
+                return
             with _lock:
-                with open(DATA_FILE, "rb") as f:
+                with open(fname, "rb") as f:
                     body = f.read()
             self._send_json(200, body)
         else:
             super().do_GET()
 
     def do_PUT(self):
-        if self.path.split("?")[0] != "/api/apartments":
+        path = self.path.split("?")[0]
+        if path not in API:
             self.send_response(404)
             self.end_headers()
             return
+        fname, expected = API[path]
         length = int(self.headers.get("Content-Length", 0))
         if length > 2_000_000:
             self.send_response(413)
@@ -49,15 +65,15 @@ class Handler(SimpleHTTPRequestHandler):
         body = self.rfile.read(length)
         try:
             data = json.loads(body)
-            assert isinstance(data, list)
+            assert isinstance(data, expected)
         except Exception:
-            self._send_json(400, b'{"error":"body must be a JSON array"}')
+            self._send_json(400, b'{"error":"invalid body"}')
             return
         with _lock:
-            tmp = DATA_FILE + ".tmp"
+            tmp = fname + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
-            os.replace(tmp, DATA_FILE)
+            os.replace(tmp, fname)
         self._send_json(200, b'{"ok":true}')
 
     def end_headers(self):

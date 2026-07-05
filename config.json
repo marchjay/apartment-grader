@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "space",
+      "label": "Space & Layout",
+      "weight": 75
+    },
+    {
+      "id": "condition",
+      "label": "Condition",
+      "weight": 35
+    }
+  ],
+  "categories": [
+    {
+      "key": "cost",
+      "label": "Rent",
+      "type": "range",
+      "fields": [
+        "rentLo",
+        "rentHi"
+      ],
+      "invert": true,
+      "weight": 80,
+      "group": null
+    },
+    {
+      "key": "sqft",
+      "label": "Space",
+      "type": "number",
+      "invert": false,
+      "unit": "ft\u00b2",
+      "weight": 60,
+      "group": "space"
+    },
+    {
+      "key": "dist",
+      "label": "Commute",
+      "type": "number",
+      "invert": true,
+      "unit": "min",
+      "weight": 60,
+      "group": null
+    },
+    {
+      "key": "reviews",
+      "label": "Reviews",
+      "type": "number",
+      "invert": false,
+      "unit": "\u2605",
+      "step": 0.1,
+      "weight": 50,
+      "group": null
+    },
+    {
+      "key": "bedroom",
+      "label": "Bedroom",
+      "type": "level",
+      "weight": 40,
+      "group": "space",
+      "options": [
+        {
+          "key": "S",
+          "label": "Small",
+          "value": 0
+        },
+        {
+          "key": "M",
+          "label": "Medium",
+          "value": 0.5
+        },
+        {
+          "key": "L",
+          "label": "Large",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "key": "closet",
+      "label": "Closet",
+      "type": "level",
+      "weight": 30,
+      "group": "space",
+      "options": [
+        {
+          "key": "S",
+          "label": "Small",
+          "value": 0
+        },
+        {
+          "key": "M",
+          "label": "Medium",
+          "value": 0.5
+        },
+        {
+          "key": "L",
+          "label": "Large",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "key": "kitchen",
+      "label": "Kitchen",
+      "type": "level",
+      "weight": 40,
+      "group": "space",
+      "options": [
+        {
+          "key": "S",
+          "label": "Small",
+          "value": 0
+        },
+        {
+          "key": "M",
+          "label": "Medium",
+          "value": 0.5
+        },
+        {
+          "key": "L",
+          "label": "Large",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "key": "appliance",
+      "label": "Appliances",
+      "type": "level",
+      "weight": 30,
+      "group": "condition",
+      "options": [
+        {
+          "key": "New",
+          "label": "New",
+          "value": 1
+        },
+        {
+          "key": "Unknown",
+          "label": "Unknown",
+          "value": 0.5
+        },
+        {
+          "key": "Old",
+          "label": "Old",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "key": "floors",
+      "label": "Flooring",
+      "type": "level",
+      "weight": 20,
+      "group": "condition",
+      "options": [
+        {
+          "key": "Hardwood",
+          "label": "Hardwood",
+          "value": 1
+        },
+        {
+          "key": "Mixed",
+          "label": "Mixed",
+          "value": 0.5
+        },
+        {
+          "key": "Carpet",
+          "label": "Carpet",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "key": "patio",
+      "label": "Patio",
+      "type": "boolean",
+      "weight": 30,
+      "group": null
+    }
+  ],
+  "presets": {
+    "Save money": {
+      "weights": {
+        "cost": 100,
+        "sqft": 30,
+        "dist": 40,
+        "reviews": 40,
+        "bedroom": 20,
+        "closet": 15,
+        "kitchen": 20,
+        "appliance": 15,
+        "floors": 10,
+        "patio": 15
+      },
+      "groups": {
+        "space": 25,
+        "condition": 15
+      }
+    },
+    "More space": {
+      "weights": {
+        "cost": 35,
+        "sqft": 100,
+        "dist": 25,
+        "reviews": 35,
+        "bedroom": 85,
+        "closet": 70,
+        "kitchen": 75,
+        "appliance": 25,
+        "floors": 20,
+        "patio": 45
+      },
+      "groups": {
+        "space": 100,
+        "condition": 30
+      }
+    },
+    "Short drive": {
+      "weights": {
+        "cost": 50,
+        "sqft": 35,
+        "dist": 100,
+        "reviews": 45,
+        "bedroom": 25,
+        "closet": 20,
+        "kitchen": 25,
+        "appliance": 20,
+        "floors": 10,
+        "patio": 20
+      },
+      "groups": {
+        "space": 25,
+        "condition": 15
+      }
+    },
+    "Feels new": {
+      "weights": {
+        "cost": 15,
+        "sqft": 65,
+        "dist": 25,
+        "reviews": 80,
+        "bedroom": 60,
+        "closet": 55,
+        "kitchen": 70,
+        "appliance": 90,
+        "floors": 70,
+        "patio": 60
+      },
+      "groups": {
+        "space": 60,
+        "condition": 95
+      }
+    }
+  }
+}

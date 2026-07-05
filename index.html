@@ -96,6 +96,16 @@
   }
   .preset:hover { color: var(--ink); border-color: var(--ink-40); transform: translateY(-1px); }
   .preset.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .preset .px { display: none; margin-left: 6px; opacity: .7; }
+  .preset:hover .px { display: inline; }
+  .preset .px:hover { opacity: 1; }
+  .preset.save-chip { border-style: dashed; }
+  .preset-input {
+    font-family: var(--sans); font-size: 11.5px; font-weight: 500;
+    color: var(--ink); background: rgba(255,255,255,.65);
+    border: 1px solid var(--ink-40); border-radius: 999px;
+    padding: 6px 13px; width: 118px; outline: none;
+  }
 
   .metric { padding: 13px 2px 14px; border-bottom: 1px solid var(--hairline); }
   .metric:last-of-type { border-bottom: none; }
@@ -107,6 +117,19 @@
     transition: color .2s;
   }
   .metric-val.zero { color: var(--ink-40); }
+
+  /* group sections in the rubric */
+  .ggroup { border-bottom: 1px solid var(--hairline); padding-bottom: 6px; }
+  .ggroup .gmetric { border-bottom: none; padding-bottom: 6px; }
+  .gmetric .metric-label {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--ink-60);
+  }
+  .group-kids { margin-left: 4px; padding-left: 14px; border-left: 1px solid var(--hairline); }
+  .group-kids .metric { padding: 9px 2px 10px; }
+  .group-kids .metric:last-child { border-bottom: none; }
+  .group-kids .metric-label { font-size: 12.5px; }
+  .kids-empty { font-size: 11px; color: var(--ink-40); padding: 6px 0 8px; line-height: 1.5; }
 
   input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
   input[type=range]::-webkit-slider-runnable-track {
@@ -220,6 +243,7 @@
   }
   .btn-add:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(51,49,44,.3); }
   .btn-add:active { transform: scale(.98); }
+  .btn-small { font-size: 12px; padding: 9px 16px; box-shadow: 0 4px 12px rgba(51,49,44,.18); }
 
   .grid-wrap { border-radius: var(--r-md); overflow: auto; max-height: calc(100vh - 170px); }
   table.grid { border-collapse: collapse; width: 100%; min-width: 1220px; }
@@ -252,25 +276,42 @@
   .cell.notes-cell { min-width: 215px; }
   .cell.num { max-width: 82px; text-align: right; font-family: var(--mono); font-size: 12px; }
 
-  .patio-toggle {
+  .bool-toggle {
     width: 36px; height: 21px; border-radius: 999px; border: 1px solid var(--hairline);
     cursor: pointer; background: rgba(51,49,44,.08); position: relative; transition: background .25s, border-color .25s;
   }
-  .patio-toggle::after {
+  .bool-toggle::after {
     content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px;
     border-radius: 50%; background: #fff;
     box-shadow: 0 1px 3px rgba(51,49,44,.3);
     transition: left .25s cubic-bezier(.34,1.4,.64,1);
   }
-  .patio-toggle.on { background: var(--ink); border-color: var(--ink); }
-  .patio-toggle.on::after { left: 17px; }
+  .bool-toggle.on { background: var(--ink); border-color: var(--ink); }
+  .bool-toggle.on::after { left: 17px; }
 
   .btn-del {
-    width: 28px; height: 28px; border-radius: 8px; border: none;
+    width: 28px; height: 28px; border-radius: 8px; border: none; flex: none;
     background: transparent; color: var(--ink-40); font-size: 15px; line-height: 1; cursor: pointer;
     transition: background .2s, color .2s;
   }
   .btn-del:hover { background: var(--ink); color: #fff; }
+
+  /* ===== setup ===== */
+  .setup-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+  .setup-panel { border-radius: var(--r-md); padding: 22px 22px 18px; }
+  .setup-panel h2 { font-family: var(--serif); font-weight: 400; font-size: 21px; }
+  .panel-sub { font-size: 11.5px; color: var(--ink-60); margin: 6px 0 12px; line-height: 1.55; }
+  .setup-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hairline); }
+  .setup-row:last-of-type { border-bottom: none; }
+  .setup-row .cell { padding: 7px 8px; }
+  .setup-row .grow { flex: 1; min-width: 90px; }
+  .type-tag {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-40); white-space: nowrap; flex: none;
+    border: 1px solid var(--hairline); border-radius: 999px; padding: 3.5px 9px;
+  }
+  .setup-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+  .setup-add .cell { border-color: var(--hairline); background: rgba(255,255,255,.45); width: auto; }
 
   /* ===== toast ===== */
   .toast {
@@ -292,6 +333,7 @@
     .grid-wrap { max-height: none; }
     .score { font-size: 30px; }
     .card { grid-template-columns: 22px 1fr auto; gap: 12px; padding: 15px 16px; }
+    .setup-cols { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .orb { animation: none; }
@@ -315,7 +357,7 @@
     <div class="presets" id="presets"></div>
     <div id="sliders"></div>
 
-    <p class="weight-note">Every metric is scaled across the whole list, then blended by your weights. Lower rent and shorter commutes score higher. Anything at 0% is ignored.</p>
+    <p class="weight-note">Every category is scaled across the whole list, then blended by your weights. A group's slider sets how much the whole bundle matters; the sliders inside split it between them. Anything at 0% is ignored. Weights are yours — categories and groups are shared.</p>
   </aside>
 
   <main class="board">
@@ -323,6 +365,7 @@
       <div class="seg glass">
         <button class="tab active" data-view="ranking">Ranking</button>
         <button class="tab" data-view="editor">Edit</button>
+        <button class="tab" data-view="setup">Setup</button>
       </div>
       <span class="hint" id="hint">Click an apartment for details</span>
     </div>
@@ -338,16 +381,40 @@
       </div>
       <div class="grid-wrap glass">
         <table class="grid">
-          <thead>
-            <tr>
-              <th>Name</th><th>Rent low</th><th>Rent high</th><th>Sq ft</th>
-              <th>Bed</th><th>Closet</th><th>Kitchen</th><th>School min</th>
-              <th>Floors</th><th>Patio</th><th>Reviews</th><th>Appliances</th>
-              <th>Notes</th><th></th>
-            </tr>
-          </thead>
+          <thead><tr id="grid-head"></tr></thead>
           <tbody id="grid-body"></tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="view" id="view-setup">
+      <div class="setup-cols">
+        <section class="setup-panel glass">
+          <h2>Weight groups</h2>
+          <p class="panel-sub">A group gets one master slider on the left; the categories inside share it by their relative sub-weights. Rename or dissolve them freely — dissolving just ungroups the categories.</p>
+          <div id="group-list"></div>
+          <form class="setup-add" id="group-add">
+            <input class="cell grow" id="group-name" placeholder="New group name" autocomplete="off">
+            <button class="btn-add btn-small" type="submit">Add group</button>
+          </form>
+        </section>
+        <section class="setup-panel glass">
+          <h2>Categories</h2>
+          <p class="panel-sub">Anything you can judge an apartment on. A new category instantly gets its own weight slider and a column in Edit.</p>
+          <div id="cat-list"></div>
+          <form class="setup-add" id="cat-add">
+            <input class="cell grow" id="cat-name" placeholder="New category name" autocomplete="off" style="flex:1 1 130px">
+            <select class="cell" id="cat-type" style="flex:0 1 auto">
+              <option value="number_up">Number — higher is better</option>
+              <option value="number_down">Number — lower is better</option>
+              <option value="level">Scale — low / medium / high</option>
+              <option value="boolean">Yes / no</option>
+            </select>
+            <input class="cell" id="cat-unit" placeholder="Unit (min, ★…)" autocomplete="off" style="flex:0 1 108px">
+            <select class="cell" id="cat-group" style="flex:0 1 auto"></select>
+            <button class="btn-add btn-small" type="submit">Add</button>
+          </form>
+        </section>
       </div>
     </div>
   </main>
@@ -358,40 +425,96 @@
 <script>
 /* ============ STATE & PERSISTENCE ============ */
 let apartments = [];
+let config = null;
 let serverMode = true;
-const LS_KEY = "apartment-grader-data";
+const LS_DATA = "apartment-grader-data";
+const LS_CFG  = "apartment-grader-config";
+const LS_W    = "apartment-grader-weights";
 
-async function loadData() {
+/* Fallback when the server has no config yet (or we're offline). */
+const DEFAULT_CONFIG = {
+  version: 1,
+  groups: [
+    { id: "space", label: "Space & Layout", weight: 75 },
+    { id: "condition", label: "Condition", weight: 35 },
+  ],
+  categories: [
+    { key: "cost", label: "Rent", type: "range", fields: ["rentLo", "rentHi"], invert: true, weight: 80, group: null },
+    { key: "sqft", label: "Space", type: "number", invert: false, unit: "ft²", weight: 60, group: "space" },
+    { key: "dist", label: "Commute", type: "number", invert: true, unit: "min", weight: 60, group: null },
+    { key: "reviews", label: "Reviews", type: "number", invert: false, unit: "★", step: 0.1, weight: 50, group: null },
+    { key: "bedroom", label: "Bedroom", type: "level", weight: 40, group: "space",
+      options: [ { key: "S", label: "Small", value: 0 }, { key: "M", label: "Medium", value: 0.5 }, { key: "L", label: "Large", value: 1 } ] },
+    { key: "closet", label: "Closet", type: "level", weight: 30, group: "space",
+      options: [ { key: "S", label: "Small", value: 0 }, { key: "M", label: "Medium", value: 0.5 }, { key: "L", label: "Large", value: 1 } ] },
+    { key: "kitchen", label: "Kitchen", type: "level", weight: 40, group: "space",
+      options: [ { key: "S", label: "Small", value: 0 }, { key: "M", label: "Medium", value: 0.5 }, { key: "L", label: "Large", value: 1 } ] },
+    { key: "appliance", label: "Appliances", type: "level", weight: 30, group: "condition",
+      options: [ { key: "New", label: "New", value: 1 }, { key: "Unknown", label: "Unknown", value: 0.5 }, { key: "Old", label: "Old", value: 0 } ] },
+    { key: "floors", label: "Flooring", type: "level", weight: 20, group: "condition",
+      options: [ { key: "Hardwood", label: "Hardwood", value: 1 }, { key: "Mixed", label: "Mixed", value: 0.5 }, { key: "Carpet", label: "Carpet", value: 0 } ] },
+    { key: "patio", label: "Patio", type: "boolean", weight: 30, group: null },
+  ],
+  presets: {
+    "Save money":  { weights: { cost: 100, sqft: 30, dist: 40, reviews: 40, bedroom: 20, closet: 15, kitchen: 20, appliance: 15, floors: 10, patio: 15 }, groups: { space: 25, condition: 15 } },
+    "More space":  { weights: { cost: 35, sqft: 100, dist: 25, reviews: 35, bedroom: 85, closet: 70, kitchen: 75, appliance: 25, floors: 20, patio: 45 }, groups: { space: 100, condition: 30 } },
+    "Short drive": { weights: { cost: 50, sqft: 35, dist: 100, reviews: 45, bedroom: 25, closet: 20, kitchen: 25, appliance: 20, floors: 10, patio: 20 }, groups: { space: 25, condition: 15 } },
+    "Feels new":   { weights: { cost: 15, sqft: 65, dist: 25, reviews: 80, bedroom: 60, closet: 55, kitchen: 70, appliance: 90, floors: 70, patio: 60 }, groups: { space: 60, condition: 95 } },
+  },
+};
+
+async function loadAll() {
   try {
     const r = await fetch("/api/apartments", { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     apartments = await r.json();
   } catch (e) {
     serverMode = false;
-    const cached = localStorage.getItem(LS_KEY);
+    const cached = localStorage.getItem(LS_DATA);
     apartments = cached ? JSON.parse(cached) : [];
   }
+  try {
+    const r = await fetch("/api/config", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    config = await r.json();
+  } catch (e) {
+    const cached = !serverMode && localStorage.getItem(LS_CFG);
+    config = cached ? JSON.parse(cached) : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    if (serverMode) scheduleCfgSave(); // seed the server's copy
+  }
+  config.groups = config.groups || [];
+  config.categories = config.categories || [];
+  config.presets = config.presets || {};
 }
 
-let saveTimer = null;
+let saveTimer = null, cfgTimer = null;
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveData, 600);
 }
+function scheduleCfgSave() {
+  clearTimeout(cfgTimer);
+  cfgTimer = setTimeout(saveCfg, 600);
+}
+async function putJson(url, data) {
+  const r = await fetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data, null, 2),
+  });
+  if (!r.ok) throw new Error(r.status);
+}
 async function saveData() {
-  localStorage.setItem(LS_KEY, JSON.stringify(apartments));
+  localStorage.setItem(LS_DATA, JSON.stringify(apartments));
   if (!serverMode) { toast("Saved on this device"); return; }
-  try {
-    const r = await fetch("/api/apartments", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(apartments, null, 2),
-    });
-    if (!r.ok) throw new Error(r.status);
-    toast("Saved");
-  } catch (e) {
-    toast("Couldn't reach the server — will keep your changes here");
-  }
+  try { await putJson("/api/apartments", apartments); toast("Saved"); }
+  catch (e) { toast("Couldn't reach the server — will keep your changes here"); }
+}
+async function saveCfg() {
+  localStorage.setItem(LS_CFG, JSON.stringify(config));
+  if (!serverMode) { toast("Setup saved on this device"); return; }
+  try { await putJson("/api/config", config); toast("Setup saved"); }
+  catch (e) { toast("Couldn't reach the server — setup kept here"); }
 }
 
 let toastTimer = null;
@@ -403,113 +526,114 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 1700);
 }
 
-/* ============ METRICS ============ */
-const SIZE = { L: 1, M: 0.5, S: 0 };
-const APPL = { "New": 1, "Unknown": 0.5, "Old": 0 };
-const FLOOR = { "Hardwood": 1, "Mixed": 0.5, "Carpet": 0 };
-const SIZE_WORD = { S: "small", M: "medium", L: "large" };
+/* ============ CONFIG HELPERS ============ */
+const cats = () => config.categories;
+const groupList = () => config.groups;
 
-const costMid = a => (Number(a.rentLo) + Number(a.rentHi || a.rentLo)) / 2;
-const costLabel = a => {
-  const lo = Number(a.rentLo), hi = Number(a.rentHi || a.rentLo);
-  const f = n => "$" + Math.round(n).toLocaleString();
-  return lo === hi ? f(lo) : f(lo) + "–" + f(hi);
-};
-
-function buildNorms() {
-  const mk = (vals, invert) => {
-    const lo = Math.min(...vals), hi = Math.max(...vals);
-    return v => { if (hi === lo) return 1; const n = (v - lo) / (hi - lo); return invert ? 1 - n : n; };
-  };
-  return {
-    cost: mk(apartments.map(costMid), true),
-    sqft: mk(apartments.map(a => Number(a.sqft))),
-    dist: mk(apartments.map(a => Number(a.dist)), true),
-    rev:  mk(apartments.map(a => Number(a.reviews))),
-  };
+const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "item";
+const RESERVED = ["id", "name", "notes"];
+function uniqueCatKey(label) {
+  const used = new Set(RESERVED);
+  cats().forEach(c => { used.add(c.key); (c.fields || []).forEach(f => used.add(f)); });
+  const base = slugify(label);
+  let k = base, i = 2;
+  while (used.has(k)) k = base + "_" + i++;
+  return k;
+}
+function uniqueGroupId(label) {
+  const used = new Set(groupList().map(g => g.id));
+  const base = slugify(label);
+  let k = base, i = 2;
+  while (used.has(k)) k = base + "_" + i++;
+  return k;
 }
 
-const METRICS = [
-  { key: "cost",      label: "Rent",        def: 80, norm: (a, N) => N.cost(costMid(a)) },
-  { key: "sqft",      label: "Space",       def: 60, norm: (a, N) => N.sqft(Number(a.sqft)) },
-  { key: "dist",      label: "Commute",     def: 60, norm: (a, N) => N.dist(Number(a.dist)) },
-  { key: "reviews",   label: "Reviews",     def: 50, norm: (a, N) => N.rev(Number(a.reviews)) },
-  { key: "bedroom",   label: "Bedroom",     def: 40, norm: a => SIZE[a.bedroom] ?? 0.5 },
-  { key: "closet",    label: "Closet",      def: 30, norm: a => SIZE[a.closet] ?? 0.5 },
-  { key: "kitchen",   label: "Kitchen",     def: 40, norm: a => SIZE[a.kitchen] ?? 0.5 },
-  { key: "appliance", label: "Appliances",  def: 30, norm: a => APPL[a.appliance] ?? 0.5 },
-  { key: "floors",    label: "Flooring",    def: 20, norm: a => FLOOR[a.floors] ?? 0.5 },
-  { key: "patio",     label: "Patio",       def: 30, norm: a => a.patio ? 1 : 0 },
-];
+/* ============ WEIGHTS (per-device) ============ */
+let weights = {}, groupWeights = {}, activePreset = null;
+const clampW = v => Math.max(0, Math.min(100, Number(v) || 0));
 
-const PRESETS = {
-  "Balanced":    Object.fromEntries(METRICS.map(m => [m.key, m.def])),
-  "Save money":  { cost: 100, sqft: 30, dist: 40, reviews: 40, bedroom: 20, closet: 15, kitchen: 20, appliance: 15, floors: 10, patio: 15 },
-  "More space":  { cost: 35, sqft: 100, dist: 25, reviews: 35, bedroom: 85, closet: 70, kitchen: 75, appliance: 25, floors: 20, patio: 45 },
-  "Short drive": { cost: 50, sqft: 35, dist: 100, reviews: 45, bedroom: 25, closet: 20, kitchen: 25, appliance: 20, floors: 10, patio: 20 },
-  "Feels new":   { cost: 15, sqft: 65, dist: 25, reviews: 80, bedroom: 60, closet: 55, kitchen: 70, appliance: 90, floors: 70, patio: 60 },
-};
+function initWeights() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem(LS_W) || "null"); } catch (e) {}
+  weights = {}; groupWeights = {};
+  cats().forEach(c => weights[c.key] = clampW((stored && stored.cats && stored.cats[c.key]) ?? c.weight ?? 50));
+  groupList().forEach(g => groupWeights[g.id] = clampW((stored && stored.groups && stored.groups[g.id]) ?? g.weight ?? 50));
+  activePreset = stored ? null : "Balanced";
+}
+function persistWeights() {
+  localStorage.setItem(LS_W, JSON.stringify({ cats: weights, groups: groupWeights }));
+}
 
-const weights = { ...PRESETS["Balanced"] };
-const displayedScore = {};
+/* ============ NORMALIZATION & SCORING ============ */
+function rangeMid(c, a) {
+  const lo = Number(a[c.fields[0]]);
+  const hiRaw = Number(a[c.fields[1]]);
+  return (lo + (Number.isFinite(hiRaw) ? hiRaw : lo)) / 2;
+}
 
-/* ============ RUBRIC UI ============ */
-const slidersEl = document.getElementById("sliders");
-METRICS.forEach(m => {
-  const row = document.createElement("div");
-  row.className = "metric";
-  row.innerHTML = `
-    <div class="metric-head">
-      <span class="metric-label">${m.label}</span>
-      <span class="metric-val" id="val-${m.key}">${weights[m.key]}%</span>
-    </div>
-    <input type="range" min="0" max="100" value="${weights[m.key]}" id="sl-${m.key}" aria-label="${m.label} importance">
-  `;
-  slidersEl.appendChild(row);
-  const input = row.querySelector("input");
-  input.style.setProperty("--fill", weights[m.key] + "%");
-  input.addEventListener("input", () => {
-    weights[m.key] = +input.value;
-    input.style.setProperty("--fill", input.value + "%");
-    const badge = document.getElementById("val-" + m.key);
-    badge.textContent = input.value + "%";
-    badge.classList.toggle("zero", input.value === "0");
-    document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
-    update();
+function buildNorms() {
+  const N = {};
+  cats().forEach(c => {
+    if (c.type !== "number" && c.type !== "range") return;
+    const raw = apartments
+      .map(a => c.type === "range" ? rangeMid(c, a) : Number(a[c.key] === "" || a[c.key] == null ? NaN : a[c.key]))
+      .filter(Number.isFinite);
+    const lo = Math.min(...raw), hi = Math.max(...raw);
+    N[c.key] = v => {
+      if (!Number.isFinite(v)) return 0.5;        // missing value = neutral
+      if (!raw.length || hi === lo) return 1;
+      const n = (v - lo) / (hi - lo);
+      return c.invert ? 1 - n : n;
+    };
   });
-});
+  return N;
+}
 
-const presetsEl = document.getElementById("presets");
-Object.keys(PRESETS).forEach((name, i) => {
-  const btn = document.createElement("button");
-  btn.className = "preset" + (i === 0 ? " active" : "");
-  btn.textContent = name;
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    METRICS.forEach(m => {
-      weights[m.key] = PRESETS[name][m.key];
-      const input = document.getElementById("sl-" + m.key);
-      input.value = weights[m.key];
-      input.style.setProperty("--fill", weights[m.key] + "%");
-      const badge = document.getElementById("val-" + m.key);
-      badge.textContent = weights[m.key] + "%";
-      badge.classList.toggle("zero", weights[m.key] === 0);
-    });
-    update();
-  });
-  presetsEl.appendChild(btn);
-});
+function normVal(c, a, N) {
+  if (c.type === "range")  return N[c.key](rangeMid(c, a));
+  if (c.type === "number") {
+    const v = a[c.key];
+    return N[c.key](v === "" || v == null ? NaN : Number(v));
+  }
+  if (c.type === "level") {
+    const o = (c.options || []).find(o => o.key === a[c.key]);
+    return o ? o.value : 0.5;
+  }
+  if (c.type === "boolean") return a[c.key] ? 1 : 0;
+  return 0.5;
+}
 
-/* ============ SCORING ============ */
+/* Two-level blend: a group's slider sets the bundle's share; the sliders
+   inside split that share proportionally. Ungrouped categories weigh in
+   directly, side by side with the groups. */
 function computeScores() {
   const N = buildNorms();
-  const totalW = METRICS.reduce((s, m) => s + weights[m.key], 0);
-  return apartments.map(a => {
-    let score = 0;
-    if (totalW > 0) score = METRICS.reduce((s, m) => s + weights[m.key] * m.norm(a, N), 0) / totalW * 100;
-    return { apt: a, score };
-  }).sort((x, y) => y.score - x.score);
+  const byGroup = {};
+  groupList().forEach(g => byGroup[g.id] = []);
+  const loose = [];
+  cats().forEach(c => (c.group && byGroup[c.group]) ? byGroup[c.group].push(c) : loose.push(c));
+
+  const units = []; // { w, fn(a) -> 0..1 }
+  loose.forEach(c => {
+    const w = weights[c.key] || 0;
+    if (w > 0) units.push({ w, fn: a => normVal(c, a, N) });
+  });
+  groupList().forEach(g => {
+    const gw = groupWeights[g.id] || 0;
+    if (gw <= 0) return;
+    const inner = byGroup[g.id]
+      .map(c => ({ w: weights[c.key] || 0, c }))
+      .filter(x => x.w > 0);
+    const tot = inner.reduce((s, x) => s + x.w, 0);
+    if (!tot) return;
+    units.push({ w: gw, fn: a => inner.reduce((s, x) => s + x.w * normVal(x.c, a, N), 0) / tot });
+  });
+
+  const totalW = units.reduce((s, u) => s + u.w, 0);
+  return apartments.map(a => ({
+    apt: a,
+    score: totalW > 0 ? units.reduce((s, u) => s + u.w * u.fn(a), 0) / totalW * 100 : 0,
+  })).sort((x, y) => y.score - x.score);
 }
 
 function gradeFor(s) {
@@ -521,20 +645,193 @@ function gradeFor(s) {
   return "F";
 }
 
+/* ============ RUBRIC UI ============ */
+const slidersEl = document.getElementById("sliders");
+
+function sliderRow(opts) { // { label, value, cls, onInput }
+  const row = document.createElement("div");
+  row.className = "metric" + (opts.cls ? " " + opts.cls : "");
+  row.innerHTML = `
+    <div class="metric-head">
+      <span class="metric-label"></span>
+      <span class="metric-val"></span>
+    </div>
+    <input type="range" min="0" max="100">
+  `;
+  row.querySelector(".metric-label").textContent = opts.label;
+  const badge = row.querySelector(".metric-val");
+  badge.textContent = opts.value + "%";
+  badge.classList.toggle("zero", opts.value === 0);
+  const input = row.querySelector("input");
+  input.value = opts.value;
+  input.setAttribute("aria-label", opts.label + " importance");
+  input.style.setProperty("--fill", opts.value + "%");
+  input.addEventListener("input", () => {
+    const v = +input.value;
+    input.style.setProperty("--fill", v + "%");
+    badge.textContent = v + "%";
+    badge.classList.toggle("zero", v === 0);
+    opts.onInput(v);
+  });
+  return row;
+}
+
+function renderRubric() {
+  slidersEl.innerHTML = "";
+  const byGroup = {};
+  groupList().forEach(g => byGroup[g.id] = []);
+  const loose = [];
+  cats().forEach(c => (c.group && byGroup[c.group]) ? byGroup[c.group].push(c) : loose.push(c));
+
+  const catRow = c => sliderRow({
+    label: c.label, value: weights[c.key] || 0,
+    onInput: v => { weights[c.key] = v; weightTouched(); },
+  });
+
+  loose.forEach(c => slidersEl.appendChild(catRow(c)));
+
+  groupList().forEach(g => {
+    const wrap = document.createElement("div");
+    wrap.className = "ggroup";
+    wrap.appendChild(sliderRow({
+      label: g.label, cls: "gmetric", value: groupWeights[g.id] || 0,
+      onInput: v => { groupWeights[g.id] = v; weightTouched(); },
+    }));
+    const kids = document.createElement("div");
+    kids.className = "group-kids";
+    if (byGroup[g.id].length) {
+      byGroup[g.id].forEach(c => kids.appendChild(catRow(c)));
+    } else {
+      kids.innerHTML = '<p class="kids-empty">Empty group — assign categories to it in Setup.</p>';
+    }
+    wrap.appendChild(kids);
+    slidersEl.appendChild(wrap);
+  });
+}
+
+function weightTouched() {
+  activePreset = null;
+  document.querySelectorAll(".preset").forEach(b => b.classList.remove("active"));
+  persistWeights();
+  update();
+}
+
+/* ============ PRESETS ============ */
+const presetsEl = document.getElementById("presets");
+
+function applyPreset(name) {
+  let p;
+  if (name === "Balanced") {
+    p = {
+      weights: Object.fromEntries(cats().map(c => [c.key, c.weight ?? 50])),
+      groups: Object.fromEntries(groupList().map(g => [g.id, g.weight ?? 50])),
+    };
+  } else {
+    p = config.presets[name];
+  }
+  if (!p) return;
+  cats().forEach(c => weights[c.key] = clampW((p.weights || {})[c.key] ?? c.weight ?? 50));
+  groupList().forEach(g => groupWeights[g.id] = clampW((p.groups || {})[g.id] ?? g.weight ?? 50));
+  activePreset = name;
+  persistWeights();
+  renderRubric();
+  renderPresets();
+  update();
+}
+
+function renderPresets() {
+  presetsEl.innerHTML = "";
+  ["Balanced", ...Object.keys(config.presets)].forEach(name => {
+    const btn = document.createElement("button");
+    btn.className = "preset" + (name === activePreset ? " active" : "");
+    btn.appendChild(document.createTextNode(name));
+    if (name !== "Balanced") {
+      const x = document.createElement("span");
+      x.className = "px";
+      x.textContent = "×";
+      x.title = "Delete this preset";
+      x.addEventListener("click", e => {
+        e.stopPropagation();
+        delete config.presets[name];
+        if (activePreset === name) activePreset = null;
+        scheduleCfgSave();
+        renderPresets();
+        toast("Deleted preset “" + name + "”");
+      });
+      btn.appendChild(x);
+    }
+    btn.addEventListener("click", () => applyPreset(name));
+    presetsEl.appendChild(btn);
+  });
+
+  const save = document.createElement("button");
+  save.className = "preset save-chip";
+  save.textContent = "+ Save";
+  save.title = "Save the current weights as a preset";
+  save.addEventListener("click", () => {
+    const inp = document.createElement("input");
+    inp.className = "preset-input";
+    inp.placeholder = "Preset name…";
+    save.replaceWith(inp);
+    inp.focus();
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") inp.blur();
+      if (e.key === "Escape") { inp.value = ""; inp.blur(); }
+    });
+    inp.addEventListener("blur", () => {
+      const name = inp.value.trim();
+      if (name && name !== "Balanced") {
+        config.presets[name] = { weights: { ...weights }, groups: { ...groupWeights } };
+        activePreset = name;
+        scheduleCfgSave();
+        toast("Saved preset “" + name + "”");
+      }
+      renderPresets();
+    });
+  });
+  presetsEl.appendChild(save);
+}
+
 /* ============ RANKING CARDS ============ */
 const cardsEl = document.getElementById("cards");
+const displayedScore = {};
 
-const factsLine = a =>
-  [costLabel(a), a.sqft + " ft²", a.dist + " min", Number(a.reviews).toFixed(1) + "★"].join(" · ");
+function fmtVal(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "–";
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+function rangeLabel(c, a) {
+  const lo = Number(a[c.fields[0]]);
+  const hiRaw = Number(a[c.fields[1]]);
+  const hi = Number.isFinite(hiRaw) ? hiRaw : lo;
+  if (!Number.isFinite(lo)) return "$–";
+  const f = n => "$" + Math.round(n).toLocaleString();
+  return lo === hi ? f(lo) : f(lo) + "–" + f(hi);
+}
 
-const factsLine2 = a => [
-  "bed " + (SIZE_WORD[a.bedroom] || a.bedroom),
-  "closet " + (SIZE_WORD[a.closet] || a.closet),
-  "kitchen " + (SIZE_WORD[a.kitchen] || a.kitchen),
-  String(a.floors || "").toLowerCase() + " floors",
-  a.patio ? "patio" : "no patio",
-  (a.appliance === "New" ? "new" : a.appliance === "Old" ? "older" : "unknown-age") + " appliances",
-].join(" · ");
+function factsLine(a) {
+  const parts = [];
+  cats().forEach(c => {
+    if (c.type === "range") parts.push(rangeLabel(c, a));
+    else if (c.type === "number") {
+      const v = a[c.key];
+      if (v !== "" && v != null) parts.push(fmtVal(v) + (c.unit ? (c.unit === "★" ? "★" : " " + c.unit) : ""));
+    }
+  });
+  return parts.slice(0, 4).join(" · ");
+}
+
+function factsLine2(a) {
+  return cats()
+    .filter(c => c.type === "level" || c.type === "boolean")
+    .map(c => {
+      if (c.type === "boolean") return a[c.key] ? c.label.toLowerCase() : "no " + c.label.toLowerCase();
+      const o = (c.options || []).find(o => o.key === a[c.key]);
+      return c.label.toLowerCase() + " " + (o ? o.label.toLowerCase() : "—");
+    })
+    .join(" · ");
+}
 
 function buildCard(a) {
   const card = document.createElement("div");
@@ -637,15 +934,16 @@ function update() {
 }
 
 /* ============ EDITOR GRID ============ */
+const gridHead = document.getElementById("grid-head");
 const gridBody = document.getElementById("grid-body");
 
 const selectCell = (a, field, options) => {
   const s = document.createElement("select");
   s.className = "cell";
-  options.forEach(o => {
+  (options || []).forEach(o => {
     const opt = document.createElement("option");
-    opt.value = o; opt.textContent = o;
-    if (a[field] === o) opt.selected = true;
+    opt.value = o.key; opt.textContent = o.label;
+    if (a[field] === o.key) opt.selected = true;
     s.appendChild(opt);
   });
   s.addEventListener("change", () => { a[field] = s.value; onEdit(); });
@@ -654,9 +952,12 @@ const selectCell = (a, field, options) => {
 
 const numCell = (a, field, step) => {
   const i = document.createElement("input");
-  i.type = "number"; i.className = "cell num"; i.step = step || 1;
-  i.value = a[field];
-  i.addEventListener("input", () => { a[field] = Number(i.value) || 0; onEdit(); });
+  i.type = "number"; i.className = "cell num"; i.step = step || "any";
+  i.value = a[field] ?? "";
+  i.addEventListener("input", () => {
+    a[field] = i.value === "" ? "" : Number(i.value) || 0;
+    onEdit();
+  });
   return i;
 };
 
@@ -668,33 +969,36 @@ const textCell = (a, field, cls, placeholder) => {
   return i;
 };
 
+const boolCell = (a, field, label) => {
+  const b = document.createElement("button");
+  b.className = "bool-toggle" + (a[field] ? " on" : "");
+  b.setAttribute("aria-label", label);
+  b.addEventListener("click", () => {
+    a[field] = !a[field];
+    b.classList.toggle("on", a[field]);
+    onEdit();
+  });
+  return b;
+};
+
 function buildRow(a) {
   const tr = document.createElement("tr");
   tr.id = "row-" + a.id;
   const td = el => { const c = document.createElement("td"); c.appendChild(el); return c; };
 
   tr.appendChild(td(textCell(a, "name", "name-cell", "Apartment name")));
-  tr.appendChild(td(numCell(a, "rentLo")));
-  tr.appendChild(td(numCell(a, "rentHi")));
-  tr.appendChild(td(numCell(a, "sqft")));
-  tr.appendChild(td(selectCell(a, "bedroom", ["S", "M", "L"])));
-  tr.appendChild(td(selectCell(a, "closet", ["S", "M", "L"])));
-  tr.appendChild(td(selectCell(a, "kitchen", ["S", "M", "L"])));
-  tr.appendChild(td(numCell(a, "dist")));
-  tr.appendChild(td(selectCell(a, "floors", ["Hardwood", "Mixed", "Carpet"])));
-
-  const patio = document.createElement("button");
-  patio.className = "patio-toggle" + (a.patio ? " on" : "");
-  patio.setAttribute("aria-label", "Patio or deck");
-  patio.addEventListener("click", () => {
-    a.patio = !a.patio;
-    patio.classList.toggle("on", a.patio);
-    onEdit();
+  cats().forEach(c => {
+    if (c.type === "range") {
+      tr.appendChild(td(numCell(a, c.fields[0])));
+      tr.appendChild(td(numCell(a, c.fields[1])));
+    } else if (c.type === "number") {
+      tr.appendChild(td(numCell(a, c.key, c.step)));
+    } else if (c.type === "level") {
+      tr.appendChild(td(selectCell(a, c.key, c.options)));
+    } else if (c.type === "boolean") {
+      tr.appendChild(td(boolCell(a, c.key, c.label)));
+    }
   });
-  tr.appendChild(td(patio));
-
-  tr.appendChild(td(numCell(a, "reviews", 0.1)));
-  tr.appendChild(td(selectCell(a, "appliance", ["New", "Unknown", "Old"])));
   tr.appendChild(td(textCell(a, "notes", "notes-cell", "Notes")));
 
   const del = document.createElement("button");
@@ -714,6 +1018,19 @@ function buildRow(a) {
 }
 
 function renderGrid() {
+  gridHead.innerHTML = "";
+  const th = t => {
+    const e = document.createElement("th");
+    e.textContent = t;
+    gridHead.appendChild(e);
+  };
+  th("Name");
+  cats().forEach(c => {
+    if (c.type === "range") { th(c.label + " low"); th(c.label + " high"); }
+    else th(c.label + (c.unit ? " (" + c.unit + ")" : ""));
+  });
+  th("Notes"); th("");
+
   gridBody.innerHTML = "";
   apartments.forEach(a => gridBody.appendChild(buildRow(a)));
 }
@@ -723,13 +1040,32 @@ function onEdit() {
   scheduleSave();
 }
 
+const median = arr => {
+  if (!arr.length) return null;
+  const s = [...arr].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+const middleOpt = c => (c.options && c.options.length)
+  ? c.options[Math.floor((c.options.length - 1) / 2)].key : "";
+
 document.getElementById("btn-add").addEventListener("click", () => {
-  const a = {
-    id: "apt_" + Math.random().toString(36).slice(2, 9),
-    name: "", rentLo: 1200, rentHi: 1200, sqft: 700,
-    bedroom: "M", closet: "M", kitchen: "M", dist: 15,
-    floors: "Mixed", patio: true, reviews: 4.0, appliance: "Unknown", notes: "",
-  };
+  const a = { id: "apt_" + Math.random().toString(36).slice(2, 9), name: "", notes: "" };
+  cats().forEach(c => {
+    if (c.type === "range") {
+      c.fields.forEach(f => {
+        const m = median(apartments.map(x => Number(x[f])).filter(Number.isFinite));
+        a[f] = m != null ? m : 1200;
+      });
+    } else if (c.type === "number") {
+      const m = median(apartments.map(x => Number(x[c.key])).filter(Number.isFinite));
+      if (m != null) a[c.key] = m;
+    } else if (c.type === "level") {
+      a[c.key] = middleOpt(c);
+    } else if (c.type === "boolean") {
+      a[c.key] = false;
+    }
+  });
   apartments.push(a);
   const row = buildRow(a);
   gridBody.appendChild(row);
@@ -737,23 +1073,190 @@ document.getElementById("btn-add").addEventListener("click", () => {
   onEdit();
 });
 
+/* ============ SETUP: CATEGORIES & GROUPS ============ */
+const groupListEl = document.getElementById("group-list");
+const catListEl = document.getElementById("cat-list");
+
+const typeName = c =>
+  c.type === "range" ? "$ range"
+  : c.type === "number" ? (c.invert ? "num · low wins" : "num · high wins")
+  : c.type === "level" ? "scale"
+  : "yes / no";
+
+function delBtn(title, fn) {
+  const b = document.createElement("button");
+  b.className = "btn-del"; b.textContent = "×"; b.title = title;
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function structureChanged() {
+  persistWeights();
+  renderRubric();
+  renderGrid();
+  renderSetup();
+  renderPresets();
+  scheduleCfgSave();
+  update();
+}
+
+function renderSetup() {
+  // --- groups ---
+  groupListEl.innerHTML = "";
+  if (!groupList().length) {
+    groupListEl.innerHTML = '<p class="kids-empty">No groups yet — make one to bundle categories under a single master weight.</p>';
+  }
+  groupList().forEach(g => {
+    const row = document.createElement("div");
+    row.className = "setup-row";
+    const name = document.createElement("input");
+    name.className = "cell grow"; name.value = g.label;
+    name.addEventListener("input", () => {
+      g.label = name.value;
+      renderRubric();
+      scheduleCfgSave();
+    });
+    const count = document.createElement("span");
+    count.className = "type-tag";
+    const n = cats().filter(c => c.group === g.id).length;
+    count.textContent = n + (n === 1 ? " category" : " categories");
+    const del = delBtn("Dissolve group (categories stay)", () => {
+      cats().forEach(c => { if (c.group === g.id) c.group = null; });
+      config.groups = config.groups.filter(x => x.id !== g.id);
+      delete groupWeights[g.id];
+      structureChanged();
+      toast("Dissolved “" + g.label + "”");
+    });
+    row.append(name, count, del);
+    groupListEl.appendChild(row);
+  });
+
+  // --- categories ---
+  catListEl.innerHTML = "";
+  cats().forEach(c => {
+    const row = document.createElement("div");
+    row.className = "setup-row";
+    const name = document.createElement("input");
+    name.className = "cell grow"; name.value = c.label;
+    name.addEventListener("input", () => {
+      c.label = name.value;
+      renderRubric();
+      renderGrid();
+      update();
+      scheduleCfgSave();
+    });
+    const tag = document.createElement("span");
+    tag.className = "type-tag"; tag.textContent = typeName(c);
+    const grp = document.createElement("select");
+    grp.className = "cell"; grp.style.flex = "0 1 132px";
+    grp.appendChild(new Option("No group", ""));
+    groupList().forEach(g => grp.appendChild(new Option(g.label, g.id)));
+    grp.value = c.group || "";
+    grp.addEventListener("change", () => {
+      c.group = grp.value || null;
+      structureChanged();
+    });
+    const del = delBtn("Remove category", () => {
+      if (!confirm("Remove “" + c.label + "” from the rubric? Scores will stop using it.")) return;
+      config.categories = config.categories.filter(x => x.key !== c.key);
+      delete weights[c.key];
+      structureChanged();
+      toast("Removed “" + c.label + "”");
+    });
+    row.append(name, tag, grp, del);
+    catListEl.appendChild(row);
+  });
+
+  // keep the add-form group picker in sync
+  const addGrp = document.getElementById("cat-group");
+  const cur = addGrp.value;
+  addGrp.innerHTML = "";
+  addGrp.appendChild(new Option("No group", ""));
+  groupList().forEach(g => addGrp.appendChild(new Option(g.label, g.id)));
+  addGrp.value = cur;
+  if (addGrp.selectedIndex < 0) addGrp.value = "";
+}
+
+document.getElementById("group-add").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = document.getElementById("group-name");
+  const label = inp.value.trim();
+  if (!label) return;
+  const g = { id: uniqueGroupId(label), label, weight: 50 };
+  config.groups.push(g);
+  groupWeights[g.id] = 50;
+  inp.value = "";
+  structureChanged();
+  toast("Added group “" + label + "” — assign categories to it below");
+});
+
+const catTypeSel = document.getElementById("cat-type");
+const catUnitInp = document.getElementById("cat-unit");
+catTypeSel.addEventListener("change", () => {
+  catUnitInp.style.display = catTypeSel.value.startsWith("number") ? "" : "none";
+});
+
+document.getElementById("cat-add").addEventListener("submit", e => {
+  e.preventDefault();
+  const nameInp = document.getElementById("cat-name");
+  const label = nameInp.value.trim();
+  if (!label) return;
+  const type = catTypeSel.value;
+  const c = { key: uniqueCatKey(label), label, weight: 50, group: document.getElementById("cat-group").value || null };
+  if (type === "number_up" || type === "number_down") {
+    c.type = "number";
+    c.invert = type === "number_down";
+    const unit = catUnitInp.value.trim();
+    if (unit) c.unit = unit;
+  } else if (type === "level") {
+    c.type = "level";
+    c.options = [
+      { key: "Low", label: "Low", value: 0 },
+      { key: "Medium", label: "Medium", value: 0.5 },
+      { key: "High", label: "High", value: 1 },
+    ];
+  } else {
+    c.type = "boolean";
+  }
+  config.categories.push(c);
+  weights[c.key] = c.weight;
+  // backfill neutral values so the grid matches the score
+  apartments.forEach(a => {
+    if (c.type === "level") a[c.key] = "Medium";
+    else if (c.type === "boolean") a[c.key] = false;
+  });
+  if (apartments.length) scheduleSave();
+  nameInp.value = "";
+  catUnitInp.value = "";
+  structureChanged();
+  toast("Added “" + label + "” — fill in its values under Edit");
+});
+
 /* ============ TABS ============ */
+const HINTS = {
+  ranking: "Click an apartment for details",
+  editor: "Edits save on their own",
+  setup: "Categories & groups are shared with everyone",
+};
 document.querySelectorAll(".tab").forEach(tab => {
   tab.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("view-" + tab.dataset.view).classList.add("active");
-    document.getElementById("hint").textContent =
-      tab.dataset.view === "ranking" ? "Click an apartment for details" : "Edits save on their own";
+    document.getElementById("hint").textContent = HINTS[tab.dataset.view] || "";
     if (tab.dataset.view === "ranking") update();
   });
 });
 
 /* ============ INIT ============ */
-loadData().then(() => {
+loadAll().then(() => {
+  initWeights();
   apartments.forEach(a => displayedScore[a.id] = 0);
+  renderPresets();
+  renderRubric();
   renderGrid();
+  renderSetup();
   update();
 });
 </script>

@@ -1,6 +1,9 @@
 # Third-party binaries (re-downloadable, too large for git)
 cloudflared.exe
 
+# Python bytecode
+__pycache__/
+
 # OS / editor cruft
 Thumbs.db
 .DS_Store
